@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fair Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Narrow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#0f1318);--ink:light-dark(#151a20,#e9edf1);--mute:light-dark(#5a6470,#9aa6b2);
+--road:#1b2128;--panel:light-dark(#ffffff,#181e25);--line:light-dark(#d6dbe1,#2b343e);--sig:#ffc21a;--sigink:#1b2128;
+--over:light-dark(#c8282f,#ff6b70);--under:light-dark(#1f5fbf,#76a9ff);--fair:light-dark(#1b2128,#ffc21a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--road);color:#fff;padding-bottom:clamp(70px,8vw,110px)}
+header .tag{display:inline-block;background:var(--sig);color:var(--sigink);font:700 13px/1 'Archivo Narrow',sans-serif;padding:6px 10px;border-radius:4px}
+h1{font:800 clamp(32px,5vw,52px)/1.05 Archivo,sans-serif;margin:14px 0 10px;text-wrap:balance;max-width:20ch}
+header p{margin:0;max-width:64ch;color:#c9d1da}
+h2{font:800 clamp(22px,2.6vw,28px)/1.15 Archivo,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;margin-top:calc(-1 * clamp(56px,7vw,90px))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.4vw,28px)}
+form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:block;font:700 14px/1.3 'Archivo Narrow',sans-serif;margin:0 0 6px;color:var(--mute)}
+.f{margin-bottom:14px}
+input,select{width:100%;font:16px Archivo,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+.warn{font-size:13px;color:var(--over);margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 14px Archivo,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--sig);color:var(--sigink);border-color:var(--sig)}
+.sticker{border-top:10px solid var(--sig)}
+.k{font:700 13px/1.2 'Archivo Narrow',sans-serif;color:var(--mute)}
+.big{font:800 clamp(40px,6vw,64px)/1 Archivo,sans-serif;margin:6px 0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lakh{color:var(--mute);font-size:15px}
+.range{display:flex;justify-content:space-between;gap:10px;margin:18px 0 6px;font:700 15px 'Archivo Narrow',sans-serif;white-space:nowrap}
+.gauge{position:relative;height:64px;margin:6px 0 4px}
+.gauge .track{position:absolute;left:0;right:0;top:24px;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--under) 0 20%,var(--sig) 20% 80%,var(--over) 80% 100%);opacity:.9}
+.gauge .mark{position:absolute;top:14px;width:4px;height:36px;margin-left:-2px;background:var(--ink);border-radius:2px;transition:left .35s ease}
+.gauge .ml{position:absolute;top:52px;transform:translateX(-50%);font:700 12px 'Archivo Narrow',sans-serif;white-space:nowrap}
+.gauge .tl{position:absolute;top:0;font:700 12px 'Archivo Narrow',sans-serif;color:var(--mute)}
+.verdict{margin-top:22px;padding:14px 16px;border-radius:10px;background:var(--bg);border-left:6px solid var(--fair)}
+.verdict b{display:block;font-size:19px;margin-bottom:2px}
+.verdict.over{border-color:var(--over)}.verdict.under{border-color:var(--under)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.drv{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bar{position:relative;height:14px;background:var(--bg);border-radius:7px}
+.bar i{position:absolute;top:0;bottom:0;border-radius:7px}
+.bar:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--mute)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}
+.leg span:before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:700 13px 'Archivo Narrow',sans-serif;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.pick{cursor:pointer}tr.pick:hover{background:var(--bg)}
+.pill{display:inline-block;font:700 12px 'Archivo Narrow',sans-serif;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.over{background:var(--over);color:#fff}.pill.under{background:var(--under);color:#fff}.pill.fair{background:var(--sig);color:var(--sigink)}
+.scroll{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.stat{background:var(--bg);border-radius:10px;padding:12px}
+.stat b{display:block;font:800 24px/1.1 Archivo,sans-serif;white-space:nowrap}
+ul{padding-left:20px;margin:8px 0}li{margin:4px 0}
+footer{background:var(--road);color:#c9d1da;font-size:14px}
+footer a{color:var(--sig)}
+.tip{position:fixed;z-index:50;left:0;top:0;pointer-events:none;max-width:260px;background:#1b2128;color:#fff;border:1px solid #3a4552;font:13px/1.4 Archivo,sans-serif;padding:7px 10px;border-radius:7px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}.tip b{color:var(--sig)}
+[data-tip]{cursor:help}button[data-tip],tr[data-tip],th[data-tip]{cursor:pointer}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin-bottom:12px}
+.filters .f{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:6px 12px;border-radius:99px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.yr{display:flex;gap:6px;align-items:center}
+.tbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px;font-size:14px;color:var(--mute)}
+th[data-k]{user-select:none;white-space:nowrap}
+th[data-k]:after{content:" ↕";opacity:.35}
+th[aria-sort=ascending]:after{content:" ↑";opacity:1}th[aria-sort=descending]:after{content:" ↓";opacity:1}
+th[data-k]:focus-visible{outline:3px solid var(--sig)}
+.fig svg{touch-action:pan-y}
+.cwarn{min-height:320px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px;border-radius:10px;background:var(--bg);border-left:6px solid var(--over)}.cwarn b{font-size:18px}.cwarn[hidden],.fig[hidden]{display:none}
+@media(max-width:860px){.main,.grid2{grid-template-columns:minmax(0,1fr)}.main{margin-top:calc(-1 * clamp(40px,7vw,90px))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){form .row{grid-template-columns:minmax(0,1fr)}.drv{grid-template-columns:7.5em minmax(0,1fr) 4.2em;font-size:14px}table{font-size:13px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.gauge .mark{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <span class="tag">Fair Drive · Final</span>
+  <h1>Is this used car fairly priced?</h1>
+  <p>Enter a listing from Bangladesh's used-car market. Fair Drive estimates its fair asking price from age, mileage, engine size and CNG/LPG conversion, and tells you whether the asking price sits inside the fair range.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+  <form class="card" id="frm" novalidate>
+    <h2>The car</h2>
+    <p class="sub" style="margin-bottom:14px">Try a preset or load a real listing from the table below.</p>
+    <div class="btns" style="margin-bottom:18px">
+      <button type="button" class="pri" data-preset="typical" data-tip="2018 Toyota-style 1,500 cc octane car, 46,000 km: the poster's reference car.">Typical car</button>
+      <button type="button" data-preset="old" data-tip="2006, 1,500 cc, CNG-converted, 160,000 km.">Older CNG car</button>
+      <button type="button" data-preset="new" data-tip="2023, 1,800 cc hybrid, 20,000 km.">Nearly new</button>
+    </div>
+    <div class="row">
+      <div class="f"><label for="year" data-tip="Year the car was made. Age = 2026 − model year.">Model year</label><input id="year" type="number" inputmode="numeric" min="1980" max="2026" step="1"><div class="hint" id="ageHint"></div></div>
+      <div class="f"><label for="km" data-tip="Total kilometres on the odometer.">Odometer (km)</label><input id="km" type="number" inputmode="numeric" min="0" step="500"><div class="hint" id="kmHint"></div></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="cc" data-tip="Engine displacement in cubic centimetres.">Engine size (cc)</label><input id="cc" type="number" inputmode="numeric" min="600" max="6000" step="50"></div>
+      <div class="f"><label for="fuel" data-tip="CNG/LPG-converted cars are estimated about 7% lower.">Fuel type</label>
+        <select id="fuel"><option>Octane</option><option>Hybrid</option><option>Hybrid, Octane</option><option>Petrol, Octane</option><option>Diesel</option><option>CNG, Octane</option><option>Octane, LPG</option></select>
+        <div class="hint">CNG/LPG conversion lowers the estimate.</div></div>
+    </div>
+    <div class="f"><label for="ask" data-tip="The seller's listed price. Used only for the verdict.">Asking price (Tk) — optional</label><input id="ask" type="number" inputmode="numeric" min="0" step="10000" placeholder="e.g. 2600000"><div class="hint">Add the seller's price to get a verdict.</div></div>
+    <div class="warn" id="warn" role="status"></div>
+  </form>
+
+  <div class="card sticker" aria-live="polite">
+    <div class="k" data-tip="What the model expects this car to be listed for.">Estimated fair asking price</div>
+    <div class="big" id="pred" data-tip="Model estimate, back-transformed from log(price) to taka.">—</div>
+    <div class="lakh" id="lakh" data-tip="Same price in lakh (1 lakh = Tk 100,000)."></div>
+    <div class="range"><span id="lo" data-tip="Bottom of the fair range: estimate − 20%."></span><span style="color:var(--mute)" data-tip="Estimate ±20%, the poster's typical error.">fair range (±20%)</span><span id="hi" data-tip="Top of the fair range: estimate + 20%."></span></div>
+    <div class="gauge" id="gauge">
+      <div class="tl" style="left:0">Low</div><div class="tl" style="right:0">High</div>
+      <div class="track"></div>
+      <div class="mark" id="mPred" style="background:var(--ink)"></div><div class="ml" id="lPred">Estimate</div>
+      <div class="mark" id="mAsk" style="display:none;background:var(--over);width:6px"></div><div class="ml" id="lAsk" style="display:none">Asking</div>
+    </div>
+    <div class="verdict" id="verdict" data-tip="Where the asking price sits: below, inside or above the fair range."><b>Add an asking price</b><span>We'll tell you whether it sits below, inside or above the fair range.</span></div>
+    <p class="hint" style="margin-top:14px">A screening estimate, not an appraisal. Prices usually land within about 20% of the estimate; rare luxury SUVs are the least reliable.</p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+  <div class="card">
+    <h2 data-tip="Each feature's effect on the estimate. Hover a bar for details.">What moves this price</h2>
+    <p class="sub">Compared with a typical listing (1,500 cc octane, 8 years old, 46,000 km). Other features held fixed.</p>
+    <div id="drivers"></div>
+    <ul class="hint" style="font-size:14px">
+      <li>Each extra year of age: about <b>−4.4%</b></li>
+      <li>Each extra 10,000 km: about <b>−2.4%</b></li>
+      <li>10% larger engine: about <b>+16%</b></li>
+      <li>CNG/LPG converted: about <b>−7%</b></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2 data-tip="Hover the chart to read the estimate and range for any model year.">How this car loses value</h2>
+    <p class="sub">Fair range by model year, at this car's yearly mileage.</p>
+    <div class="cwarn" id="cwarn" role="status" hidden></div><div class="fig" id="cfig"><svg id="curve" role="img" aria-label="Estimated fair price by model year"></svg></div>
+    <div class="leg"><span style="--c:var(--sig)" data-tip="Estimate ±20% for each model year.">Fair range</span><span style="--c:var(--ink)" data-tip="Model estimate at this car's yearly mileage.">Estimate</span><span style="--c:var(--over)" data-tip="The asking price you entered, at this car's model year.">Asking price</span></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap card">
+  <h2>Real listings the model learned from</h2>
+  <p class="sub">The 39 training listings (Mendeley Used Car Price dataset, Bangladesh). Filter and sort them, then click a row to load it above and compare its asking price to the estimate.</p>
+  <div class="filters" role="search" aria-label="Filter listings">
+    <div class="f"><label for="q" data-tip="Matches listing title, brand or fuel.">Search listings</label><input id="q" type="search" placeholder="e.g. Axio"></div>
+    <div class="f"><label for="fFuel" data-tip="Show only one fuel type.">Fuel</label><select id="fFuel"><option value="">All fuels</option><option value="gas">Any CNG/LPG converted</option></select></div>
+    <div class="f"><label for="fBrand" data-tip="Show only one brand.">Brand</label><select id="fBrand"><option value="">All brands</option></select></div>
+    <div class="f"><label data-tip="Model-year range, inclusive.">Model year</label><div class="yr"><input id="fY0" type="number" inputmode="numeric" aria-label="From year" min="1990" max="2026"><span>–</span><input id="fY1" type="number" inputmode="numeric" aria-label="To year" min="1990" max="2026"></div></div>
+    <div class="f"><label for="fPmax" data-tip="Hide listings asking more than this.">Max asking (Tk M)</label><input id="fPmax" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Any"></div>
+    <div class="f"><label for="fSort" data-tip="Order the table. You can also click a column header.">Sort by</label><select id="fSort">
+      <option value="" hidden>Column sort</option><option value="y:-1">Newest first</option><option value="y:1">Oldest first</option>
+      <option value="p:-1">Asking: high to low</option><option value="p:1">Asking: low to high</option>
+      <option value="e:-1">Estimate: high to low</option><option value="e:1">Estimate: low to high</option>
+      <option value="km:1">Fewest km</option><option value="km:-1">Most km</option>
+      <option value="g:1">Best deal (lowest asking vs. estimate)</option><option value="g:-1">Most overpriced</option>
+      <option value="t:1">Name A–Z</option></select></div>
+  </div>
+  <div class="tbar"><div class="chips" role="group" aria-label="Verdict filter">
+    <button type="button" data-v="under" aria-pressed="false" data-tip="Asking more than 20% under the estimate.">Below range</button>
+    <button type="button" data-v="fair" aria-pressed="false" data-tip="Asking within ±20% of the estimate.">Fair</button>
+    <button type="button" data-v="over" aria-pressed="false" data-tip="Asking more than 20% over the estimate.">Above range</button>
+  </div><div><span id="count"></span> <button type="button" id="fReset" data-tip="Clear all filters and restore the default sort.">Reset</button></div></div>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr>
+    <th data-k="t" tabindex="0" data-tip="Listing title as posted. Click to sort.">Listing</th>
+    <th class="n" data-k="y" tabindex="0" data-tip="Model year. Click to sort.">Year</th>
+    <th class="n" data-k="km" tabindex="0" data-tip="Odometer reading. Click to sort.">Km</th>
+    <th class="n" data-k="cc" tabindex="0" data-tip="Engine size. Click to sort.">cc</th>
+    <th data-k="f" tabindex="0" data-tip="Fuel type as listed. Click to sort.">Fuel</th>
+    <th class="n" data-k="p" tabindex="0" data-tip="Seller's asking price. Click to sort.">Asking</th>
+    <th class="n" data-k="e" tabindex="0" data-tip="Fair Drive's fair-price estimate. Click to sort.">Estimate</th>
+    <th data-k="g" tabindex="0" data-tip="Asking vs. estimate. Sorts by the % gap.">Verdict</th>
+  </tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap card">
+  <h2>How good is the estimate?</h2>
+  <p class="sub">Log-linear regression on 4 features, chosen by nested 5-fold cross-validation repeated 3 times on 39 training cars (10 cars held back for a final test).</p>
+  <div class="stats">
+    <div class="stat" data-tip="Average miss in nested CV: SD Tk 149k across repeats, approx. 95% interval Tk 484k–1,110k."><span class="k">Mean abs. error</span><b>Tk 784k</b></div>
+    <div class="stat" data-tip="MAE vs. the median-price benchmark (Tk 1,267k); better in 93% of folds."><span class="k">vs. median benchmark</span><b>38% lower</b></div>
+    <div class="stat" data-tip="Median absolute error: half of cars miss by less than this."><span class="k">Typical error</span><b>Tk 399k</b><span class="hint">about 20% of price</span></div>
+    <div class="stat" data-tip="Share of price variation explained (mean over 3 repeats; worst 0.08). RMSE Tk 1,336k."><span class="k">R²</span><b>0.50</b></div>
+  </div>
+  <div class="grid2">
+    <div><b data-tip="Champion model choice from RQ2.">Why this model</b><ul>
+      <li>A tuned gradient-boosting model did no better (MAE Tk 881k; won 7 of 15 paired folds).</li>
+      <li>The simple model explains every price driver, so buyers and sellers can see why a price is high or low.</li></ul></div>
+    <div><b data-tip="Known limitations from the poster.">Use with care</b><ul>
+      <li>Only 39 training cars, 85% Toyota; brand is not used in the estimate.</li>
+      <li>Trained on asking prices, not sale prices; no condition, trim or body-type data.</li>
+      <li>Least reliable for rare SUVs (2017 Prado: actual Tk 10.9M vs. predicted 6.6M in cross-validation).</li></ul></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <b style="color:#fff">Fair Drive</b> — a student project for QM 47400 Predictive Analytics, Purdue University.<br>
+  Data: Hossain (2026), Used Car Price Prediction Dataset, Mendeley Data v2. Estimates are for screening only and are not a valuation.
+</div></footer>
+
+<script>
+{
+const M={b0:3.785863940840492,age:-0.0445872566738103,km:-2.4501640567731686e-06,lcc:1.5564361856563649,gas:-0.07365566328051314},REF=2026,BAND=0.2;
+const CARS=[{"t":"Toyota Corolla Cross 2023","b":"Toyota","y":2025,"km":15500,"cc":1800,"f":"Hybrid, Octane","p":5500000},{"t":"Toyota Corolla Cross 2023","b":"Toyota","y":2023,"km":18,"cc":1800,"f":"Octane","p":5300000},{"t":"Toyota Voxy SZ 2023","b":"Toyota","y":2023,"km":41000,"cc":1800,"f":"Hybrid","p":4800000},{"t":"Toyota Axio 2017","b":"Toyota","y":2023,"km":86000,"cc":1500,"f":"Hybrid, Octane","p":2000000},{"t":"Nissan X-Trail 2018","b":"Nissan","y":2023,"km":110000,"cc":2000,"f":"Hybrid, Octane","p":2490000},{"t":"Toyota Corolla WXB BODYKIT 4 2021","b":"Toyota","y":2021,"km":61000,"cc":1800,"f":"Hybrid","p":3400000},{"t":"Toyota Hiace 2015","b":"Toyota","y":2020,"km":190000,"cc":2000,"f":"CNG, Octane","p":2750000},{"t":"Toyota Axio EX 2020","b":"Toyota","y":2020,"km":50868,"cc":1500,"f":"Octane","p":2400000},{"t":"DFSK Glory I-Auto 2020","b":"DFSK","y":2020,"km":35500,"cc":1500,"f":"Octane, LPG","p":2300000},{"t":"Toyota Fielder Ex Push Start New 2020","b":"Toyota","y":2020,"km":58000,"cc":1500,"f":"Hybrid, Octane","p":2370000},{"t":"Toyota Prius A PREMIUM 2020","b":"Toyota","y":2020,"km":21000,"cc":1800,"f":"Hybrid","p":3250000},{"t":"Toyota Prado Land Cruiser TX 2017","b":"Toyota","y":2017,"km":52291,"cc":2700,"f":"Octane","p":10900001},{"t":"Mahindra Jeep 2017","b":"Mahindra","y":2017,"km":60000,"cc":1500,"f":"Diesel","p":995000},{"t":"Toyota Allion G 2016","b":"Toyota","y":2016,"km":61000,"cc":1500,"f":"Octane","p":3070000},{"t":"Toyota Premio FL PKG Octane 2015","b":"Toyota","y":2015,"km":81000,"cc":1500,"f":"Octane","p":2695000},{"t":"Nissan X-Trail . 2015","b":"Nissan","y":2015,"km":85000,"cc":2000,"f":"Hybrid","p":2300000},{"t":"Toyota Esquire GI PREMIUM 2014","b":"Toyota","y":2014,"km":137000,"cc":2000,"f":"Octane","p":3500000},{"t":"Toyota Premio F 2014","b":"Toyota","y":2014,"km":63000,"cc":1500,"f":"Octane","p":2480000},{"t":"Toyota Axio X 2013","b":"Toyota","y":2013,"km":64000,"cc":1500,"f":"Octane","p":1670000},{"t":"Toyota Premio Fex 2013","b":"Toyota","y":2013,"km":72000,"cc":1500,"f":"Octane, LPG","p":2420000},{"t":"Toyota Allion octane 2012","b":"Toyota","y":2012,"km":67000,"cc":1500,"f":"Octane","p":2085000},{"t":"Toyota Noah TownAce Only Octane 2011","b":"Toyota","y":2011,"km":65000,"cc":1500,"f":"Octane","p":750000},{"t":"Toyota Allion . 2010","b":"Toyota","y":2010,"km":85306,"cc":1500,"f":"Octane","p":2080000},{"t":"Toyota Axio Fresh condition 2010","b":"Toyota","y":2010,"km":92000,"cc":1500,"f":"CNG, Octane","p":1480000},{"t":"Toyota Fielder G Edition Top Trim 2007","b":"Toyota","y":2007,"km":290000,"cc":1500,"f":"Octane","p":1320000},{"t":"Toyota Corolla 40th anniversary 2005","b":"Toyota","y":2005,"km":83000,"cc":1500,"f":"CNG, Octane","p":1295000},{"t":"Toyota Fielder 40th anniversary 2005","b":"Toyota","y":2005,"km":93000,"cc":1500,"f":"Octane, LPG","p":1295000},{"t":"Toyota RAV4 CR 13.REG 2011.MODEL 2005","b":"Toyota","y":2005,"km":87000,"cc":1800,"f":"Octane, LPG","p":1370000},{"t":"Toyota Kluger . 2005","b":"Toyota","y":2005,"km":87814,"cc":2400,"f":"Octane, LPG","p":2080000},{"t":"Toyota Allion CR 23.REG 2010.MODEL 2004","b":"Toyota","y":2004,"km":89000,"cc":1500,"f":"CNG, Octane","p":1350000},{"t":"Toyota Land Cruiser V8 2004","b":"Toyota","y":2004,"km":10000,"cc":4600,"f":"Petrol, Octane","p":7000000},{"t":"Hyundai Dagon Jeep 2004","b":"Hyundai","y":2004,"km":500000,"cc":3497,"f":"Octane, LPG","p":1200000},{"t":"Toyota Corolla X New Shape 2004","b":"Toyota","y":2004,"km":140000,"cc":1500,"f":"Octane","p":1080000},{"t":"Toyota Probox GL 4-Door auto 2003","b":"Toyota","y":2003,"km":93000,"cc":1500,"f":"CNG, Octane","p":730000},{"t":"Toyota Premio Super FreshCondition 2003","b":"Toyota","y":2003,"km":98000,"cc":1500,"f":"CNG, Octane","p":1370000},{"t":"Toyota Noah Sparky 2000","b":"Toyota","y":2000,"km":150000,"cc":1299,"f":"Octane","p":530000},{"t":"Toyota Corolla CR 13.REG 1999.MODEL 1996","b":"Toyota","y":1996,"km":89000,"cc":1500,"f":"CNG, Octane","p":530000},{"t":"Land Rover Defender 1993","b":"Land Rover","y":1993,"km":78000,"cc":2500,"f":"Diesel","p":1850000},{"t":"Toyota Corolla AE 101 1993","b":"Toyota","y":1993,"km":150000,"cc":1331,"f":"CNG, Octane","p":480000}]
+;
+const $=id=>document.getElementById(id);
+const isGas=f=>/cng|lpg/i.test(f);
+const est=(y,km,cc,f)=>{const a=Math.max(1,REF-y);return Math.exp(M.b0+M.age*a+M.km*km+M.lcc*Math.log(cc)+M.gas*(isGas(f)?1:0))};
+const tk=v=>'Tk '+Math.round(v).toLocaleString('en-US');
+const tkS=v=>v>=1e6?'Tk '+(v/1e6).toFixed(2)+'M':'Tk '+Math.round(v/1e3)+'k';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const verdictOf=(ask,p)=>ask>p*(1+BAND)?'over':ask<p*(1-BAND)?'under':'fair';
+const VL={over:'Above range',under:'Below range',fair:'Fair'};
+const PRE={typical:{year:2018,km:46000,cc:1500,fuel:'Octane',ask:''},old:{year:2006,km:160000,cc:1500,fuel:'CNG, Octane',ask:950000},new:{year:2023,km:20000,cc:1800,fuel:'Hybrid',ask:4800000}};
+const ids=['year','km','cc','fuel','ask'];
+function set(o){ids.forEach(k=>$(k).value=o[k]??'');update()}
+function read(){return{year:+$('year').value,km:+$('km').value,cc:+$('cc').value,fuel:$('fuel').value,ask:+$('ask').value||0}}
+let cur=null,C=null;const G={p:0,ask:0};
+function update(){
+  const v=read(),w=[];
+  if(!v.year||!v.cc||$('km').value===''){$('warn').textContent='Fill in model year, odometer and engine size.';return}
+  const age=Math.max(1,REF-v.year);
+  if(age>33)w.push('Older than any car in our data (33 yrs max) — treat with extra caution.');
+  if(v.km>500000)w.push('Mileage beyond our data (500,000 km max).');
+  if(v.cc<1299||v.cc>4600)w.push('Engine size outside our data (1,299–4,600 cc).');
+  $('warn').textContent=w.join(' ');
+  $('ageHint').textContent=age+(age===1?' year':' years')+' old';
+  $('kmHint').textContent=Math.round(v.km/age).toLocaleString('en-US')+' km per year';
+  const p=est(v.year,v.km,v.cc,v.fuel),lo=p*(1-BAND),hi=p*(1+BAND);
+  $('pred').textContent=tk(p);$('lakh').textContent='≈ '+(p/1e5).toFixed(1)+' lakh taka';
+  $('lo').textContent=tk(lo);$('hi').textContent=tk(hi);
+  const pos=x=>Math.max(0,Math.min(100,20+(x/p-(1-BAND))/(2*BAND)*60));G.p=p;G.ask=v.ask;
+  $('mPred').style.left=$('lPred').style.left='50%';
+  const vd=$('verdict');
+  if(v.ask>0){
+    const s=verdictOf(v.ask,p),ap=pos(v.ask);
+    $('mAsk').style.display=$('lAsk').style.display='block';$('mAsk').style.left=$('lAsk').style.left=ap+'%';
+    $('lAsk').textContent='Asking '+tkS(v.ask);$('lPred').style.visibility=Math.abs(ap-50)<14?'hidden':'visible';
+    const d=v.ask-p,pc=Math.round(d/p*100);
+    vd.className='verdict '+(s==='fair'?'':s);
+    vd.innerHTML=s==='over'?`<b>Above the fair range — room to negotiate</b><span>Asking is ${tk(d)} (${pc}%) over our estimate. A counter-offer near ${tk(hi)} or below is easy to justify.</span>`
+      :s==='under'?`<b>Below the fair range — possible bargain</b><span>Asking is ${tk(-d)} (${-pc}%) under our estimate. Check condition, papers and accident history before buying.</span>`
+      :`<b>Inside the fair range</b><span>Asking is ${pc>=0?'+':''}${pc}% vs. our estimate — in line with similar listings.</span>`;
+  }else{$('mAsk').style.display=$('lAsk').style.display='none';$('lPred').style.visibility='visible';vd.className='verdict';
+    vd.innerHTML='<b>Add an asking price</b><span>We\'ll tell you whether it sits below, inside or above the fair range.</span>'}
+  const D=[['Age',M.age*(age-8),age+' yrs vs 8'],['Mileage',M.km*(v.km-46000),Math.round(v.km/1e3)+'k vs 46k km'],['Engine size',M.lcc*Math.log(v.cc/1500),v.cc+' vs 1,500 cc'],['CNG/LPG',isGas(v.fuel)?M.gas:0,isGas(v.fuel)?'converted':'not converted']];
+  const mx=Math.max(.3,...D.map(d=>Math.abs(Math.exp(d[1])-1)));
+  $('drivers').innerHTML=D.map(([n,l,t])=>{const e=Math.exp(l)-1,wd=Math.abs(e)/mx*50;const tp=`${n}: ${esc(t)} → ${e>=0?'+':''}${(e*100).toFixed(1)}% vs. the typical car (×${Math.exp(l).toFixed(3)}).`;return`<div class="drv" data-tip="${tp}"><div><b>${n}</b><div class="hint" style="margin:0">${esc(t)}</div></div><div class="bar"><i style="left:${e<0?50-wd:50}%;width:${wd}%;background:${e<0?'var(--over)':'var(--under)'}"></i></div><div class="num">${e>=0?'+':''}${Math.round(e*100)}%</div></div>`}).join('')
+   +`<div class="drv" style="border:0" data-tip="All four effects multiplied together give this estimate."><div><b>Combined</b></div><div></div><div class="num"><b>${tkS(p)}</b></div></div>`;
+  cur=v;draw();
+  try{localStorage.setItem('fairdrive1',JSON.stringify(v))}catch(e){}
+}
+const s=$('curve');
+function draw(){
+  if(!cur)return;let W,H;
+  const v=cur,age0=Math.max(1,REF-v.year),kpy=v.km/age0,y0=Math.min(v.year,REF-1)-12,y1=REF-1;
+  const pts=[];for(let y=Math.max(1993,y0);y<=y1;y++){const a=Math.max(1,REF-y);pts.push([y,est(y,kpy*a,v.cc,v.fuel)])}
+  const bandTop=Math.max(...pts.map(p=>p[1]*(1+BAND))),wn=$('cwarn'),fg=$('cfig');
+  const nf=x=>Math.round(x).toLocaleString('en-US'),kpyR=v.km/age0;let wt=null,wb='';
+  if(v.cc>5000||v.cc<600){wt=`Chart unavailable: engine size too ${v.cc>5000?'large':'small'}`;wb=`An engine size of ${nf(v.cc)} cc is outside the 600–5,000 cc range this chart can show (our data covers 1,299–4,600 cc). Check the number, or change it to see the chart again.`}
+  else if(v.km>500000||kpyR>60000){wt='Chart unavailable: odometer reading too high';wb=`An odometer reading of ${nf(v.km)} km (${nf(kpyR)} km per year) is beyond what this chart can project; ${v.km>500000?'our data tops out at 500,000 km':'that is far more driving per year than any car in our data (about 37,000 km per year at most)'}. Check the number for an extra zero, or lower it to see the chart again.`}
+  else if(v.ask>bandTop*2){const r=v.ask/est(v.year,v.km,v.cc,v.fuel);wt='Chart unavailable: asking price too high';wb=`The asking price of ${tk(v.ask)} is about ${r>=10?Math.round(r):r.toFixed(1)}× this car's estimate, far above the fair range for any model year shown. Drawing it would flatten the chart. Check the number for an extra zero, or lower it to see the chart again.`}
+  if(wt){C=null;s.innerHTML='';fg.hidden=true;wn.hidden=false;wn.innerHTML=`<b>${wt}</b><span>${wb}</span>`;return}
+  fg.hidden=false;wn.hidden=true;W=s.clientWidth;H=s.clientHeight;if(!W)return;
+  const top=Math.max(bandTop,v.ask||0)*1.08,L=W<520?44:62,R=12,T=14,B=30;
+  const X=y=>L+(y-pts[0][0])/(y1-pts[0][0])*(W-L-R),Y=p=>T+(1-p/top)*(H-T-B);
+  const band=pts.map(p=>`${X(p[0])},${Y(p[1]*(1+BAND))}`).join(' ')+' '+pts.slice().reverse().map(p=>`${X(p[0])},${Y(p[1]*(1-BAND))}`).join(' ');
+  const line=pts.map(p=>`${X(p[0])},${Y(p[1])}`).join(' ');
+  let g='';const step=top>8e6?2e6:top>4e6?1e6:5e5;
+  for(let t=0;t<=top;t+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${t?(t/1e6)+'M':'0'}</text>`;
+  const xs=W<520?4:2;for(let y=pts[0][0];y<=y1;y+=xs)g+=`<text x="${X(y)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${W<520?"'"+String(y).slice(2):y}</text>`;
+  const cy=Math.min(Math.max(v.year,pts[0][0]),y1),cp=est(cy,v.km,v.cc,v.fuel);
+  let a='';if(v.ask)a=`<circle cx="${X(cy)}" cy="${Y(v.ask)}" r="7" fill="var(--over)" stroke="var(--panel)" stroke-width="2"/>`;
+  C={pts,X,Y,L,R,W,H,T,B,cy,ask:v.ask};
+  s.innerHTML=g+`<g id="hv" style="display:none"><line id="hvl" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="3 3"/></g><polygon points="${band}" fill="var(--sig)" opacity=".45"/><polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${X(cy)}" cy="${Y(cp)}" r="6" fill="var(--ink)"/>`+a;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+function place(x,y,above){const r=tip.getBoundingClientRect(),vw=innerWidth;let l=Math.min(Math.max(8,x-r.width/2),vw-r.width-8),t=above?y-r.height-10:y+14;if(t<8)t=y+18;tip.style.transform=`translate(${l}px,${t}px)`}
+function showText(el){tip.textContent=el.dataset.tip;tip.classList.add('on');const b=el.getBoundingClientRect();place(b.left+b.width/2,b.top,true)}
+function showHtml(html,x,y){tip.innerHTML=html;tip.classList.add('on');place(x,y,true)}
+function hide(){tip.classList.remove('on')}
+let tipEl=null;
+document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip]');if(el===tipEl)return;tipEl=el;el?showText(el):(busy||hide())});
+document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el){tipEl=el;showText(el)}});
+document.addEventListener('focusout',()=>{tipEl=null;hide()});
+addEventListener('scroll',()=>{if(!busy){tipEl=null;hide()}},{passive:true});
+let busy=false;
+function curveMove(e){if(!C)return;const b=s.getBoundingClientRect(),x=e.clientX-b.left;const{pts,X,Y}=C;
+  if(x<C.L-6||x>C.W-C.R+6){curveLeave();return}
+  let best=pts[0];for(const q of pts)if(Math.abs(X(q[0])-x)<Math.abs(X(best[0])-x))best=q;
+  const [yr,pv]=best,hx=X(yr);busy=true;
+  const g=s.querySelector('#hv');g.style.display='';s.querySelector('#hvl').setAttribute('x1',hx);s.querySelector('#hvl').setAttribute('x2',hx);
+  g.querySelectorAll('circle').forEach(c=>c.remove());
+  g.insertAdjacentHTML('beforeend',`<circle cx="${hx}" cy="${Y(pv)}" r="5" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><circle cx="${hx}" cy="${Y(pv*1.2)}" r="3.5" fill="var(--sig)"/><circle cx="${hx}" cy="${Y(pv*.8)}" r="3.5" fill="var(--sig)"/>`);
+  let html=`<b>${yr} model</b> · ${Math.max(1,REF-yr)} yrs old<br>Estimate ${tk(pv)}<br>Fair range ${tkS(pv*.8)} – ${tkS(pv*1.2)}`;
+  if(C.ask&&yr===C.cy)html+=`<br>Asking ${tk(C.ask)} (${C.ask>=pv?'+':''}${Math.round((C.ask/pv-1)*100)}%)`;
+  showHtml(html,b.left+hx,b.top+Y(pv*1.2))}
+function curveLeave(){busy=false;const g=s.querySelector('#hv');if(g)g.style.display='none';hide()}
+s.addEventListener('pointermove',curveMove);s.addEventListener('pointerdown',curveMove);s.addEventListener('pointerleave',curveLeave);
+const ga=$('gauge');
+ga.addEventListener('pointermove',e=>{if(!G.p)return;const b=ga.getBoundingClientRect(),pct=Math.max(0,Math.min(100,(e.clientX-b.left)/b.width*100));
+  const val=G.p*((1-BAND)+(pct-20)/60*2*BAND),zone=pct<20?'below the fair range':pct>80?'above the fair range':'inside the fair range';
+  busy=true;let html=`<b>${pct<=0?'≤ ':pct>=100?'≥ ':''}${tk(val)}</b><br>${zone} (${val>=G.p?'+':''}${Math.round((val/G.p-1)*100)}% vs. estimate)`;
+  if(G.ask)html+=`<br>Asking: ${tk(G.ask)}`;showHtml(html,e.clientX,b.top+20)});
+ga.addEventListener('pointerleave',()=>{busy=false;hide()});
+const F={key:'y',dir:-1,v:new Set()};
+[...new Set(CARS.map(c=>c.f))].sort().forEach(f=>$('fFuel').insertAdjacentHTML('beforeend',`<option value="${esc(f)}">${esc(f)}</option>`));
+[...new Set(CARS.map(c=>c.b))].sort().forEach(b=>$('fBrand').insertAdjacentHTML('beforeend',`<option value="${esc(b)}">${esc(b)}</option>`));
+CARS.forEach(c=>{c.e=est(c.y,c.km,c.cc,c.f);c.g=c.p/c.e-1;c.v=verdictOf(c.p,c.e)});
+const yrs=CARS.map(c=>c.y);$('fY0').placeholder=Math.min(...yrs);$('fY1').placeholder=Math.max(...yrs);
+function setSort(k,d){F.key=k;F.dir=d;const o=$('fSort').querySelector(`option[value="${k}:${d}"]`);$('fSort').value=o?o.value:'';
+  document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.setAttribute('aria-sort',th.dataset.k===k?(d>0?'ascending':'descending'):'none'));table()}
+function table(){
+  const q=$('q').value.trim().toLowerCase(),fu=$('fFuel').value,br=$('fBrand').value,y0=+$('fY0').value||0,y1=+$('fY1').value||9999,pm=parseFloat($('fPmax').value);
+  const rows=CARS.map((c,i)=>[c,i]).filter(([c])=>(!q||(c.t+' '+c.b+' '+c.f).toLowerCase().includes(q))&&(!fu||(fu==='gas'?isGas(c.f):c.f===fu))&&(!br||c.b===br)&&c.y>=y0&&c.y<=y1&&(!(pm>0)||c.p<=pm*1e6)&&(!F.v.size||F.v.has(c.v)));
+  const k=F.key,d=F.dir;rows.sort(([a],[b])=>typeof a[k]==='string'?d*a[k].localeCompare(b[k]):d*(a[k]-b[k]));
+  $('count').textContent=`Showing ${rows.length} of ${CARS.length}`;
+  const VT={over:'Asking is more than 20% over the estimate.',under:'Asking is more than 20% under the estimate.',fair:'Asking is within ±20% of the estimate.'};
+  $('tbl').tBodies[0].innerHTML=rows.map(([c,i])=>`<tr class="pick" data-i="${i}" tabindex="0" data-tip="Click to load this car into the price check."><td>${esc(c.t)}</td><td class="n">${c.y}</td><td class="n">${c.km.toLocaleString('en-US')}</td><td class="n">${c.cc.toLocaleString('en-US')}</td><td>${esc(c.f)}</td><td class="n">${tkS(c.p)}</td><td class="n">${tkS(c.e)}</td><td><span class="pill ${c.v}" data-tip="${VT[c.v]} Gap: ${c.g>=0?'+':''}${Math.round(c.g*100)}%.">${VL[c.v]}</span></td></tr>`).join('')||'<tr><td colspan="8">No listings match these filters.</td></tr>';
+}
+function pick(e){const tr=e.target.closest('tr.pick');if(!tr)return;if(e.type==='keydown'&&e.key!=='Enter')return;const c=CARS[+tr.dataset.i];
+  set({year:c.y,km:c.km,cc:c.cc,fuel:c.f,ask:c.p});$('frm').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+$('tbl').addEventListener('click',pick);$('tbl').addEventListener('keydown',pick);
+['q','fFuel','fBrand','fY0','fY1','fPmax'].forEach(id=>$(id).addEventListener('input',table));
+$('fSort').addEventListener('change',()=>{const[k,d]=$('fSort').value.split(':');setSort(k,+d)});
+document.querySelectorAll('#tbl th[data-k]').forEach(th=>{const go=()=>{const k=th.dataset.k;setSort(k,F.key===k?-F.dir:(k==='t'||k==='f'||k==='g'||k==='km'?1:-1))};th.addEventListener('click',go);th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v,on=!F.v.has(v);on?F.v.add(v):F.v.delete(v);b.setAttribute('aria-pressed',on);table()}));
+$('fReset').addEventListener('click',()=>{['q','fFuel','fBrand','fY0','fY1','fPmax'].forEach(id=>$(id).value='');F.v.clear();document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed','false'));setSort('y',-1)});
+ids.forEach(k=>$(k).addEventListener('input',update));
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>set(PRE[b.dataset.preset])));
+$('frm').addEventListener('submit',e=>e.preventDefault());
+let saved=null;try{saved=JSON.parse(localStorage.getItem('fairdrive1'))}catch(e){}
+set(saved&&saved.year?{...saved,ask:saved.ask||''}:{...PRE.typical,ask:2600000});setSort('y',-1);
+}
+</script>
+</body>
+</html>
